@@ -67,5 +67,5 @@ serde_json = "1"
 console = { version = "0.16", default-features = false, features = ["std", "ansi-parsing"] }
 tempfile = "3"
 insta = { version = "1", features = ["filters"] }
-rstest = "0.28"
+rstest = "0.29"
 pretty_assertions = "1"
