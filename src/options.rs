@@ -1,45 +1,33 @@
-use std::ffi::OsStr;
-
 use console::Style;
+use console_colors::{ColorChoice, Stream, detect_stream, detect_stream_with_choice};
 
-pub(crate) fn stdout_auto_colors(is_terminal: bool) -> bool {
-    // Destination safety and NO_COLOR take precedence over every automatic override.
-    if !is_terminal || std::env::var_os("NO_COLOR").is_some() {
-        return false;
+/// Whether stdout gets colors, once the caller knows that it is a terminal.
+pub(crate) fn stdout_colors(mode: ColorMode) -> bool {
+    match mode {
+        // Passing `ColorChoice::Auto` instead would discard the choice that the
+        // application recorded, such as its `--color` option.
+        ColorMode::Auto => detect_stream(Stream::Stdout),
+        // Detection also makes a Windows console interpret ANSI sequences, so
+        // forced colors would display as raw escape codes without this call.
+        ColorMode::Always => detect_stream_with_choice(Stream::Stdout, ColorChoice::Always),
+        ColorMode::Never => detect_stream_with_choice(Stream::Stdout, ColorChoice::Never),
     }
-    if let Some(force_color) = std::env::var_os("FORCE_COLOR")
-        && !force_color.is_empty()
-    {
-        return force_color != OsStr::new("0");
-    }
-    // Probe lazily so explicit policy does not initialize console's cached detection.
-    // A legacy CLICOLOR_FORCE must not bypass the automatic dumb-terminal gate.
-    !console::is_dumb() && console::colors_enabled()
+    .has_color()
 }
 
 /// Whether JSON presentation styles should be emitted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ColorMode {
     /// Detect stdout capabilities in stdout helpers; use plain JSON for generic writers.
-    /// Any `NO_COLOR` disables automatic colors; otherwise nonempty `FORCE_COLOR`
-    /// overrides capabilities (`0` disables colors, other values enable them).
+    /// Detection follows the [`console_colors`] precedence, including the choice recorded
+    /// with [`console_colors::set_color_choice`].
     #[default]
     Auto,
-    /// Force styles even when `NO_COLOR` or `FORCE_COLOR=0` is set. Stdout helpers
+    /// Force styles whatever the environment or the recorded choice says. Stdout helpers
     /// still keep pipes and redirected output uncolored; generic writers always emit styles.
     Always,
     /// Disable every style, including styles individually forced by a custom theme.
     Never,
-}
-
-impl ColorMode {
-    pub(crate) fn resolve(self, is_terminal: bool, supported: bool, no_color: bool) -> bool {
-        match self {
-            Self::Auto => is_terminal && supported && !no_color,
-            Self::Always => true,
-            Self::Never => false,
-        }
-    }
 }
 
 /// Token styles used while serializing JSON.
@@ -95,26 +83,5 @@ impl JsonOptions {
     pub fn theme(mut self, theme: Theme) -> Self {
         self.theme = theme;
         self
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::ColorMode;
-
-    #[test]
-    fn automatic_colors_require_a_supported_terminal_without_no_color() {
-        for terminal in [false, true] {
-            for supported in [false, true] {
-                for no_color in [false, true] {
-                    assert_eq!(
-                        ColorMode::Auto.resolve(terminal, supported, no_color),
-                        terminal && supported && !no_color
-                    );
-                    assert!(ColorMode::Always.resolve(terminal, supported, no_color));
-                    assert!(!ColorMode::Never.resolve(terminal, supported, no_color));
-                }
-            }
-        }
     }
 }

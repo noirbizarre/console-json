@@ -283,14 +283,18 @@ fn short_writes_and_trait_object_writers_do_not_truncate_output() {
     );
 }
 
-// Run this test alone in a child process to isolate console's cached detection
+// Run this test alone in a child process to isolate the recorded color choice
 // and Rust's test-output capture without mutating the parent environment.
 #[test]
 fn stdout_can_be_rendered_in_an_isolated_process() {
     let Ok(mode) = std::env::var("CONSOLE_JSON_TEST_PROBE") else {
         return;
     };
-    let default_options = mode == "default";
+    if mode == "recorded" {
+        // What an application does with `--color always`.
+        console_colors::set_color_choice(console_colors::ColorChoice::Always);
+    }
+    let default_options = matches!(mode.as_str(), "default" | "recorded");
     let mode = match mode.as_str() {
         "always" => ColorMode::Always,
         "never" => ColorMode::Never,
@@ -323,9 +327,16 @@ fn stdout_can_be_rendered_in_an_isolated_process() {
 
 #[test]
 fn redirected_stdout_is_always_compact_and_uncolored() {
-    for mode in ["default", "auto", "always", "never"] {
+    for mode in ["default", "recorded", "auto", "always", "never"] {
         for no_color in [None, Some(""), Some("1")] {
-            for force_color in [None, Some(""), Some("0"), Some("1")] {
+            for force_color in [
+                None,
+                Some(""),
+                Some("0"),
+                Some("false"),
+                Some("1"),
+                Some("3"),
+            ] {
                 let mut command = Command::new(std::env::current_exe().unwrap());
                 command
                     .args([
