@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/images/icon.svg" alt="console-json" width="160">
-</p>
-
 <h1 align="center">console-json</h1>
 
 <p align="center"><strong>A lightweight, terminal-aware JSON pretty printer for Rust, built on console-rs and Serde.</strong></p>
