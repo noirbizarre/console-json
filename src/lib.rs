@@ -39,6 +39,11 @@ mod options;
 pub use error::{Error, Result};
 pub use options::{ColorMode, JsonOptions, Theme};
 
+// Nothing else compiles the README examples, so a broken one would reach crates.io.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;
+
 /// Write pretty JSON to an arbitrary writer, without automatic colors.
 ///
 /// For automatic terminal detection, use [`write_json_stdout`].

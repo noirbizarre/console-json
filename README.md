@@ -19,15 +19,21 @@
 ---
 
 Readable JSON for humans, compact JSON for scripts. `console-json` streams any
-Serde-serializable value to a writer, using `serde_json` for serialization and
-`console` for configurable terminal styles. It preserves JSON data and escaping
-without buffering or reparsing the document.
+Serde-serializable value to a writer, using `serde_json` for serialization,
+`console` for configurable terminal styles and `console-colors` for color detection.
+It preserves JSON data and escaping without buffering or reparsing the document.
 
 ## Installation
 
 ```bash
-cargo add console-json
+cargo add console-json serde_json
 ```
+
+Any `serde::Serialize` value works; the examples use `serde_json` to build one.
+Two features need another crate, in a version compatible with the one that `console-json` uses:
+
+- Custom [themes](#themes) use `console` 0.16.
+- Recording a `--color` option for [color detection](#color-detection) uses `console-colors` 0.2.
 
 ## Usage
 
@@ -42,7 +48,7 @@ The stdout helper locks stdout and selects presentation for its destination:
 | Destination | Layout | Colors (default) |
 | --- | --- | --- |
 | Terminal | Pretty, two-space indentation | When supported or forced, see [color detection](#color-detection) |
-| Terminal with a nonempty `NO_COLOR` | Pretty, two-space indentation | Disabled |
+| Terminal with a nonempty `NO_COLOR` | Pretty, two-space indentation | Disabled, unless the application forces colors |
 | Pipe or redirected stdout | Compact | Always disabled |
 
 ### Arbitrary writers and explicit colors
