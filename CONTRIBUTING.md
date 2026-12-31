@@ -33,7 +33,7 @@ MSRV jobs. Mise still ensures its stable install and declared components exist;
 the install request stays stable so locked installs remain valid.
 
 ```bash
-mise exec -- cargo build --locked
+mise exec -- cargo build
 mise exec -- cargo nextest run
 mise exec -- mbx doctor
 ```
@@ -58,9 +58,7 @@ CI uses `jdx/mr-boxington-action` instead of sccache and rust-cache. Its default
 GitHub `target` payload includes Cargo outputs and registry/git downloads, so
 an additional rust-cache action is unnecessary. Successful main pushes populate
 the cache; all pull requests only restore to avoid expensive archive creation
-and PR-scoped entries competing for the cache budget. PR-only cross-build jobs
-can restore compatible baselines but do not populate caches of their own.
-Native builds also use compiler caching.
+and PR-scoped entries competing for the cache budget.
 Publication jobs use `backend: local` without shared compiler-output restores
 or saves. No separate remote cache service or local-to-CI connection is configured.
 
@@ -123,23 +121,45 @@ optional comprehensive check.
 
 ## Tasks
 
+Library-only projects leave build, test, coverage and lint tasks unlocked, locally
+and in CI, so fresh dependency resolution can catch compatibility issues early.
+Leave `Cargo.lock` uncommitted so fresh CI checkouts resolve the latest compatible
+dependencies; `.gitignore` lists it. If Git already tracks the file, run
+`git rm --cached Cargo.lock` and commit the removal. Locally, run `cargo update`
+to refresh an existing lockfile before checking against newer compatible versions.
+
+`mise build` uses source/output freshness checks to avoid starting Cargo when
+nothing changed. Cargo handles incremental compilation whenever the task runs, with mbx caching.
+The default tracks `src/`, `build.rs`, the manifests, toolchain and Cargo config,
+and checks the debug library output.
+Extend `tasks.build.sources` for external path dependencies or build assets.
+Adjust its outputs for custom target directories or compilation targets.
+After changing environment-only inputs such as `RUSTFLAGS` or `RUSTUP_TOOLCHAIN`,
+use `mise run --force build`. Use `mise exec -- cargo build` directly for one-off
+profile/target options.
+
 | Command | What it does |
 |---|---|
+| `mise default` | Format, lint, build and test |
 | `mise build` | Build the project |
 | `mise test` | Run the tests (accepts nextest selectors) |
+| `mise test:doc` | Run the documentation tests |
 | `mise cover` | Run the tests with coverage |
 | `mise format` | Format |
+| `mise format:check` | Check formatting without rewriting |
 | `mise lint` | Clippy, warnings denied |
 | `mise lint:actions` | actionlint over the workflows |
-| `mise lint:md` | rumdl over AGENTS.md, CONTRIBUTING.md, README.md |
+| `mise lint:md` | Check all project Markdown except the generated root CHANGELOG.md |
 | `mise spell` | typos |
-| `mise snapshots` | Review pending insta snapshots |
 | `mise check` | Everything that does not modify the working tree |
 | `mise ci` | `check` |
 | `mise changelog` | Preview the changelog for unreleased commits |
 | `mise release` | Show the version the next release would take |
+| `mise ship:validate` | Check the release setup with the `gh ship` extension |
 | `mise tpl:update` | Bring the rendered template ref up to date |
 | `mise tpl:diff` | Show what merging the template would change |
+| `mise tpl:merge` | Merge the updated rendered template |
+| `mise tpl:check` | Update the template ref and report whether merging would change files |
 
 `mise <task>` is a shorthand for `mise run <task>`, but a builtin subcommand of
 the same name wins it silently — which is why the format task is `format` and
@@ -159,6 +179,9 @@ individually rather than launching every check in parallel by default.
   ```sh
   mise test -p <package> -E 'test(<test_name>)'
   ```
+
+  After changing a library's public API or documentation examples, also run
+  `mise test:doc`.
 
 - **Documentation, workflows or tooling:** run the relevant checks, such as
   `mise lint:md`, `mise spell` or `mise lint:actions`.
@@ -181,9 +204,19 @@ remain authoring conventions. The type selects the changelog section, and a `!`
 or a `BREAKING CHANGE:` footer drives the version bump — so the message is part
 of the release, not paperwork around it.
 
-The official typos hooks check source files on `pre-commit` and commit messages
-on `commit-msg`. Message spelling is checked without rewriting the message, so
-fix any reported errors before retrying the commit.
+The pre-commit hooks format and check project Markdown with rumdl and validate
+EditorConfig settings. The generated root `CHANGELOG.md` is excluded because
+git-cliff owns it. Run `mise lint:md` for a non-rewriting Markdown check.
+Rumdl owns Markdown list indentation and the 120-column prose limit, with tables
+and code blocks exempt from line wrapping.
+Markdown and Rust keep their EditorConfig editor defaults but are excluded from the generic EditorConfig hook;
+rumdl and `cargo fmt` own their syntax-aware formatting checks, including prose and embedded strings.
+Other file types are checked by the EditorConfig hook.
+
+The official typos hook checks source files on `pre-commit`. Commit-message
+spelling checks are temporarily disabled pending
+[the upstream commit/rebase fix](https://github.com/crate-ci/typos/pull/1605).
+Commitizen still validates commit messages on `commit-msg`.
 
 ## Releases
 
@@ -238,22 +271,23 @@ The toolchain, hooks, CI and release workflows come from
 [rust.tpl](https://github.com/noirbizarre/rust.tpl):
 
 ```bash
-git tpl status         # is there a template update pending?
-mise tpl:update        # advance refs/tpl/<id>; may save migrated template answers
+git tpl status     # is there a template update pending?
+mise tpl:update    # advance refs/tpl/<id>; may save migrated answers
 mise tpl:diff      # read what merging it would change
-git tpl merge          # take it
+mise tpl:merge     # take it
 ```
 
-`tpl:update` advances the rendered ref without changing HEAD or the index, but
-may save migrated answers in `.config/git.tpl.toml` as an unstaged edit.
-Rendered project files reach your worktree only when you merge.
+`tpl:update` advances the rendered ref without merging rendered files or changing
+HEAD or the index. It may save migrated answers in `.config/git.tpl.toml` as an
+unstaged edit. `tpl:check` runs update first and has the same migration behavior.
+Rendered changes reach your branch when you merge.
 
 `mise install` provides git-tpl through the declared `cargo:` tool. With
 cargo-binstall available, mise downloads its release archive rather than
 compiling the libgit2 dependency from source.
 
 Files carrying template-owned content — `mise.toml`, `prek.toml`, `Cargo.toml` —
-end with a `# --- project-specific ---` marker. Add below it, or put global mise
+have project-specific section markers. Add below them, or put global mise
 tools between the begin/end project-specific tools markers. Git's 3-way merge
 then preserves your additions across updates. A fix that belongs to every
 project belongs in the template, not here.
