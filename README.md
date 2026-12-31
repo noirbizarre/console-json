@@ -26,8 +26,14 @@ without buffering or reparsing the document.
 ## Installation
 
 ```bash
-cargo add console-json
+cargo add console-json serde_json
 ```
+
+Any `serde::Serialize` value works; the examples use `serde_json` to build one.
+Two features need another crate, in a version compatible with the one that `console-json` uses:
+
+- Custom [themes](#themes) use `console` 0.16.
+- Recording a `--color` option for [color detection](#color-detection) uses `console-colors` 0.2.
 
 ## Usage
 
