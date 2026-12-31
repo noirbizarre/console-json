@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0](https://github.com/noirbizarre/console-json/compare/0.1.1..0.2.0) - 2026-12-31
+
+### 💫 Features
+
+-  🚨 **breaking** Use console-colors to decide when output is colored ([#20](https://github.com/noirbizarre/console-json/issues/20)) - ([10dd34c](https://github.com/noirbizarre/console-json/commit/10dd34c251ad9eed5f7b8d285e36bcc89ba6d528))
+
+### 📚 Documentation
+
+- **contributing** Require a merge commit for template updates - ([52d7a78](https://github.com/noirbizarre/console-json/commit/52d7a78f3d8bb5eda391977e2a45cf786e085ed6))
+- **readme** Mention console-colors in the overview - ([4b3489d](https://github.com/noirbizarre/console-json/commit/4b3489de033a53c33aef1de1ffaa2b04817a9e7e))
+- **readme** Note that an application can override NO_COLOR - ([ae2c57d](https://github.com/noirbizarre/console-json/commit/ae2c57d2688f26ef2660b8d0cc78e12fea044865))
+- **readme** List the dependencies that the examples need - ([d4abda7](https://github.com/noirbizarre/console-json/commit/d4abda74abf03388dbc34d776e2be3dedbb33a88))
+- Correct the installation steps and other inconsistencies ([#22](https://github.com/noirbizarre/console-json/issues/22)) - ([7e5a456](https://github.com/noirbizarre/console-json/commit/7e5a456d75bc0e822ffe16c2198d7a067d32f939))
+
+### 🧪 Tests
+
+- Run the README examples as documentation tests - ([23a72de](https://github.com/noirbizarre/console-json/commit/23a72de8112c11822f2faab6308095ad0ce13dba))
+
+### 🎨 Style
+
+- **cargo** Correct a comment and the indentation of the manifest - ([db5abfd](https://github.com/noirbizarre/console-json/commit/db5abfd9f85a18cbd4c9c29e31ec87bf7eeb79e0))
+
+### 🏗️ Build
+
+- **deps** Remove unused test dependencies ([#19](https://github.com/noirbizarre/console-json/issues/19)) - ([1b87317](https://github.com/noirbizarre/console-json/commit/1b873171baf05b899de08b57cf77d705195ea32e))
+- **tpl** Update the project template and tools ([#18](https://github.com/noirbizarre/console-json/issues/18)) - ([533ff0c](https://github.com/noirbizarre/console-json/commit/533ff0c8f84dca227c9879476485a8f7db65e377))
+- **tpl** Update the project template and tools - ([a604b7a](https://github.com/noirbizarre/console-json/commit/a604b7ae1e69937582d2d1c9a5a0a86f57d7eb21))
+- **tpl** Migrate the template answers - ([ee960b4](https://github.com/noirbizarre/console-json/commit/ee960b4abc396e8f8820d1ab722df511f1bd58e3))
+
+### Tpl
+
+- Render rust at main - ([c91139e](https://github.com/noirbizarre/console-json/commit/c91139e91aec57eebdf947df51d97362a989286b))
+
 ## [0.1.1](https://github.com/noirbizarre/console-json/compare/0.1.0..0.1.1) - 2026-11-22
 
 ### 🐛 Bug Fixes
