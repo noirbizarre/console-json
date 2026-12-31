@@ -6,7 +6,8 @@ Notes for anyone — human or otherwise — changing this repository.
 
 A lightweight, terminal-aware JSON pretty printer for Rust, built on console-rs
 and Serde. Serialize directly to the caller's writer; keep JSON encoding in
-`serde_json` and presentation in `console`. This crate is JSON-only and has no CLI.
+`serde_json`, presentation in `console` and color detection in `console-colors`.
+This crate is JSON-only and has no CLI.
 
 ## Non-negotiable invariants
 

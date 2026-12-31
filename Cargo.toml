@@ -52,8 +52,10 @@ strip = true
 # favour of the project if `git tpl update` ever touches it.
 
 [dependencies]
-# Rendering needs terminal detection and styles, not display-width calculations.
+# Rendering only needs styles, not display-width calculations.
 console = { version = "0.16", default-features = false, features = ["std"] }
+# Shared color rules, so that applications combining several crates color consistently.
+console-colors = "0.2"
 # Typed errors retain their sources without imposing a diagnostic renderer.
 thiserror = "2"
 
@@ -65,3 +67,12 @@ serde_json = "1"
 [dev-dependencies]
 # ANSI parsing is only needed to verify the colored output contract.
 console = { version = "0.16", default-features = false, features = ["std", "ansi-parsing"] }
+
+# Reads back what a real Windows console displays; redirected test output cannot show it.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+] }

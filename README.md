@@ -41,8 +41,8 @@ The stdout helper locks stdout and selects presentation for its destination:
 
 | Destination | Layout | Colors (default) |
 | --- | --- | --- |
-| Terminal | Pretty, two-space indentation | When supported or forced by `FORCE_COLOR` |
-| Terminal with `NO_COLOR` present | Pretty, two-space indentation | Disabled |
+| Terminal | Pretty, two-space indentation | When supported or forced, see [color detection](#color-detection) |
+| Terminal with a nonempty `NO_COLOR` | Pretty, two-space indentation | Disabled |
 | Pipe or redirected stdout | Compact | Always disabled |
 
 ### Arbitrary writers and explicit colors
@@ -66,7 +66,7 @@ write_json_with_options(
 
 | Mode | Stdout helpers | Generic writers |
 | --- | --- | --- |
-| `Auto` (default) | Terminal only, following environment policy | Plain JSON |
+| `Auto` (default) | Terminal only, following [color detection](#color-detection) | Plain JSON |
 | `Always` | Force styles on terminals only | Force styles |
 | `Never` | Plain JSON | Plain JSON |
 
@@ -75,22 +75,30 @@ A generic `Write` cannot reliably identify its destination, including when a
 stdout handle is passed directly. Use `write_json_stdout` or
 `write_json_stdout_with_options` for automatic stdout detection.
 
-Automatic stdout colors follow this precedence on terminals:
+### Color detection
 
-1. Any `NO_COLOR` presence, including an empty value, disables colors.
-2. Otherwise, `FORCE_COLOR=0` disables colors.
-3. Otherwise, nonempty `FORCE_COLOR` enables colors, even with `TERM=dumb` or
-   unsupported capabilities.
-4. Absent or empty `FORCE_COLOR` falls back to `console`'s detection, including
-   `CLICOLOR` and `CLICOLOR_FORCE`. `TERM=dumb` disables this fallback even with
-   `CLICOLOR_FORCE` set.
+Automatic stdout colors follow the
+[`console-colors` rules](https://github.com/noirbizarre/console-colors/blob/0.2.1/README.md#precedence),
+so JSON is colored in the same cases as the other output of an application that uses them.
+An empty variable counts as unset. On terminals, the first matching rule decides:
 
-On terminals, `Always` overrides capability detection, `NO_COLOR`, and `FORCE_COLOR`;
-`Never` suppresses every style. Stdout helpers keep pipes and redirected output
-compact and uncolored regardless of environment variables, even in `Always` mode.
-Color settings never change the selected layout. The library does not change global
-console settings. Console may cache capability/environment detection, so set
-environment variables before the first use.
+1. The choice that the application recorded with `console_colors::set_color_choice`,
+   for example from its `--color` option.
+2. `NO_COLOR` disables colors.
+3. `FORCE_COLOR=0` and `FORCE_COLOR=false` disable colors; any other value enables them,
+   even with `TERM=dumb`.
+4. `CLICOLOR_FORCE` enables colors, even with `TERM=dumb`, unless it is `0`.
+5. `CLICOLOR=0` disables colors.
+6. The capabilities of the terminal decide.
+
+On terminals, `Always` and `Never` override all these rules for one call. Stdout helpers
+keep pipes and redirected output compact and uncolored regardless of environment
+variables and of the recorded choice, even in `Always` mode. Color settings never change
+the selected layout. The library does not change global `console` settings.
+
+On Windows, writing colors to a console
+[enables ANSI sequences](https://github.com/noirbizarre/console-colors/blob/0.2.1/README.md#windows-consoles)
+in it. The previous console mode is not restored.
 
 ### Themes
 
