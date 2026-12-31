@@ -282,6 +282,10 @@ HEAD or the index. It may save migrated answers in `.config/git.tpl.toml` as an
 unstaged edit. `tpl:check` runs update first and has the same migration behavior.
 Rendered changes reach your branch when you merge.
 
+Merge the pull request of a template update with a merge commit, not a squash.
+A squash removes the rendered template commit from the history of `main`, so the
+next update shows the conflicts that you already resolved.
+
 `mise install` provides git-tpl through the declared `cargo:` tool. With
 cargo-binstall available, mise downloads its release archive rather than
 compiling the libgit2 dependency from source.
