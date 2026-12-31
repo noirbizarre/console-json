@@ -19,9 +19,9 @@
 ---
 
 Readable JSON for humans, compact JSON for scripts. `console-json` streams any
-Serde-serializable value to a writer, using `serde_json` for serialization and
-`console` for configurable terminal styles. It preserves JSON data and escaping
-without buffering or reparsing the document.
+Serde-serializable value to a writer, using `serde_json` for serialization,
+`console` for configurable terminal styles and `console-colors` for color detection.
+It preserves JSON data and escaping without buffering or reparsing the document.
 
 ## Installation
 
