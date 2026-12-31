@@ -48,7 +48,7 @@ The stdout helper locks stdout and selects presentation for its destination:
 | Destination | Layout | Colors (default) |
 | --- | --- | --- |
 | Terminal | Pretty, two-space indentation | When supported or forced, see [color detection](#color-detection) |
-| Terminal with a nonempty `NO_COLOR` | Pretty, two-space indentation | Disabled |
+| Terminal with a nonempty `NO_COLOR` | Pretty, two-space indentation | Disabled, unless the application forces colors |
 | Pipe or redirected stdout | Compact | Always disabled |
 
 ### Arbitrary writers and explicit colors
