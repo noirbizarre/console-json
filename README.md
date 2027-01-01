@@ -33,7 +33,7 @@ Any `serde::Serialize` value works; the examples use `serde_json` to build one.
 Two features need another crate, in a version compatible with the one that `console-json` uses:
 
 - Custom [themes](#themes) use `console` 0.16.
-- Recording a `--color` option for [color detection](#color-detection) uses `console-colors` 0.2.
+- Recording a `--color` option for [color detection](#color-detection) uses `console-colors` 0.3.
 
 ## Usage
 
@@ -84,12 +84,12 @@ stdout handle is passed directly. Use `write_json_stdout` or
 ### Color detection
 
 Automatic stdout colors follow the
-[`console-colors` rules](https://github.com/noirbizarre/console-colors/blob/0.2.1/README.md#precedence),
+[`console-colors` rules](https://github.com/noirbizarre/console-colors/blob/0.3.0/README.md#precedence),
 so JSON is colored in the same cases as the other output of an application that uses them.
 An empty variable counts as unset. On terminals, the first matching rule decides:
 
 1. The choice that the application recorded with `console_colors::set_color_choice`,
-   for example from its `--color` option.
+   for example from its `--color` or `--no-color` option.
 2. `NO_COLOR` disables colors.
 3. `FORCE_COLOR=0` and `FORCE_COLOR=false` disable colors; any other value enables them,
    even with `TERM=dumb`.
@@ -103,7 +103,7 @@ variables and of the recorded choice, even in `Always` mode. Color settings neve
 the selected layout. The library does not change global `console` settings.
 
 On Windows, writing colors to a console
-[enables ANSI sequences](https://github.com/noirbizarre/console-colors/blob/0.2.1/README.md#windows-consoles)
+[enables ANSI sequences](https://github.com/noirbizarre/console-colors/blob/0.3.0/README.md#windows-consoles)
 in it. The previous console mode is not restored.
 
 ### Themes

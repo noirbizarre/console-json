@@ -55,7 +55,7 @@ strip = true
 # Rendering only needs styles, not display-width calculations.
 console = { version = "0.16", default-features = false, features = ["std"] }
 # Shared color rules, so that applications combining several crates color consistently.
-console-colors = "0.2"
+console-colors = "0.3"
 # Typed errors retain their sources without imposing a diagnostic renderer.
 thiserror = "2"
 
